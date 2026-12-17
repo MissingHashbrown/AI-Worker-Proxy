@@ -79,6 +79,7 @@ export class GoogleProvider extends BaseProvider {
       if (thinking) {
         config.thinkingConfig = thinking;
       }
+
       if (request.stream) {
         return this.handleStream(ai, contents, config);
       }
@@ -87,6 +88,7 @@ export class GoogleProvider extends BaseProvider {
       return this.handleError(error, 'GoogleProvider');
     }
   }
+
   /**
    * Lowest thinking effort for each Gemini family. Gemini 3 and 4 use thinkingLevel,
    * Gemini 2.5 uses thinkingBudget. Older models don't think, so they get nothing.
@@ -98,6 +100,7 @@ export class GoogleProvider extends BaseProvider {
     if (/gemini-2\.5/.test(model)) return { thinkingBudget: 1024 };
     return undefined;
   }
+
   private async handleNonStream(
     ai: GoogleGenAI,
     contents: Content[],
