@@ -77,7 +77,7 @@ export class GoogleProvider extends BaseProvider {
       const thinking = this.getThinkingConfig();
       if (thinking) {
         config.thinkingConfig = thinking;
-        }
+      }
       if (request.stream) {
         return this.handleStream(ai, contents, config);
       }
