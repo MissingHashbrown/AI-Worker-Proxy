@@ -73,7 +73,7 @@ export class GoogleProvider extends BaseProvider {
       if (tools.length > 0) {
         config.tools = tools;
       }
-      
+
       // Keep Gemini's hidden thinking short so it doesn't eat the max_tokens limit
       const thinking = this.getThinkingConfig();
       if (thinking) {
