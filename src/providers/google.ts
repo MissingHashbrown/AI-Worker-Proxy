@@ -73,7 +73,11 @@ export class GoogleProvider extends BaseProvider {
       if (tools.length > 0) {
         config.tools = tools;
       }
-
+      // Keep Gemini's hidden thinking short so it doesn't eat the max_tokens limit
+      const thinking = this.getThinkingConfig();
+      if (thinking) {
+        config.thinkingConfig = thinking;
+        }
       if (request.stream) {
         return this.handleStream(ai, contents, config);
       }
@@ -82,7 +86,17 @@ export class GoogleProvider extends BaseProvider {
       return this.handleError(error, 'GoogleProvider');
     }
   }
-
+  /**
+   * Lowest thinking effort for each Gemini family. Gemini 3 and 4 use thinkingLevel,
+   * Gemini 2.5 uses thinkingBudget. Older models don't think, so they get nothing.
+   */
+  private getThinkingConfig(): Record<string, unknown> | undefined {
+    const model = this.model.toLowerCase();
+    if (model.includes('image')) return undefined;
+    if (/gemini-(3|4)/.test(model)) return { thinkingLevel: 'LOW' };
+    if (/gemini-2\.5/.test(model)) return { thinkingBudget: 1024 };
+    return undefined;
+  }
   private async handleNonStream(
     ai: GoogleGenAI,
     contents: Content[],
