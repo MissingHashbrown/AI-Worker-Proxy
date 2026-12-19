@@ -90,14 +90,17 @@ export class GoogleProvider extends BaseProvider {
   }
 
   /**
-   * Lowest thinking effort for each Gemini family. Gemini 3 and 4 use thinkingLevel,
-   * Gemini 2.5 uses thinkingBudget. Older models don't think, so they get nothing.
+   * Lowest thinking effort each Gemini model accepts. Models that have a "minimal" level get it.
+   * Other Gemini 3 and 4 models (Hydrogen, 3.8 Flash, ...) reject "minimal" with a 400 error,
+   * so they get "low", the lowest they have. Older models (2.x) are left alone.
    */
   private getThinkingConfig(): Record<string, unknown> | undefined {
     const model = this.model.toLowerCase();
     if (model.includes('image')) return undefined;
+    if (/gemini-(helium|3\.6-flash|3\.5-flash|3\.1-flash-lite|3-flash)/.test(model)) {
+      return { thinkingLevel: 'MINIMAL' };
+    }
     if (/gemini-(3|4)/.test(model)) return { thinkingLevel: 'LOW' };
-    if (/gemini-2\.5/.test(model)) return { thinkingBudget: 1024 };
     return undefined;
   }
 
